@@ -14,6 +14,15 @@ const io = new Server(httpServer, {
     methods: ["GET", "POST"]
   }
 });
+const chatHistory = [
+  // {
+  //   role: "user",
+  //   parts: [{ text: "what is your name" }, {
+  //     role: "model",
+  //     parts: [{ text: "my name is Hamza Babar" }]
+  //   }]
+  // }
+];
 
 io.on("connection", (socket) => {
   console.log("A user connected");
@@ -21,9 +30,19 @@ io.on("connection", (socket) => {
     console.log("User disconnected");
   });
   socket.on("ai-message", async (data) => {
-    const response = await generateCaption(data.prompt);
+    chatHistory.push({
+      role: "user",
+      path: [{ text: data.prompt }]
+    })
+
+    const response = await generateCaption(chatHistory);
+    chatHistory.push({
+      role: "model",
+      path: [{ text: response }]
+    })
     socket.emit("ai-message-response", response)
   })
+
 
 })
 httpServer.listen(3000, () => {
